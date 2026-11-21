@@ -8,50 +8,50 @@ from pydantic import ValidationError
 from model_data import OutputSchema, system_prompt
 
 
-def chat_parse(chat_path: str | Path) -> str:
-    path = Path(str(chat_path).strip("'\""))  # strip quotes from path
-    if not path.is_file():
-        raise FileNotFoundError(f"Сhat file not found: {path}")
+def _extract_message_text(raw_text: Any) -> str:
+    if isinstance(raw_text, list):
+        parts = [
+            item if isinstance(item, str) else str(item.get("text", ""))
+            for item in raw_text
+            if isinstance(item, (str, dict))
+        ]
+        text = "".join(parts)
+    else:
+        text = str(raw_text)
 
-    content = path.read_text(
-        encoding="utf-8", errors="replace"
-    )  # replace invalid characters
+    return " ".join(text.split())
+
+
+def chat_parse(chat_path: str | Path) -> str:
+    path = Path(str(chat_path).strip("'\""))
+    if not path.is_file():
+        raise FileNotFoundError(f"Chat file not found: {path}")
+
+    content = path.read_text(encoding="utf-8", errors="replace")
     try:
         json_content = json.loads(content)
     except json.JSONDecodeError:
-        return content.strip()  # fallback to raw text if not valid json
+        return content.strip()
 
-    messages = json_content.get("messages", [])
+    if not isinstance(json_content, dict):
+        return content.strip()
+
+    messages = json_content.get("messages")
     if not isinstance(messages, list):
-        return content.strip()  # fallback if 'messages' is not a list
-    lines = []
+        return content.strip()
 
+    lines: list[str] = []
     for msg in messages:
-        if (
-            not isinstance(msg, dict) or msg.get("type") != "message"
-        ):  # skip non-message entries
+        if not isinstance(msg, dict) or msg.get("type") != "message":
             continue
 
-        sender = msg.get("from", "неизвестный")
-        date = str(msg.get("date", "неизвестно когда")).replace("T", " ")[
-            :16
-        ]  # format to 'YYYY-MM-DD HH:MM' (up to minutes)
-        raw_text = msg.get("text", "")
+        clean_text = _extract_message_text(msg.get("text", ""))
+        if not clean_text:
+            continue
 
-        if isinstance(raw_text, list):  # combine text parts
-            parts = []
-            for item in raw_text:
-                if isinstance(item, str):
-                    parts.append(item)
-                elif isinstance(item, dict):
-                    parts.append(str(item.get("text", "")))
-            text = "".join(parts)
-        else:
-            text = str(raw_text)
-
-        clean_text = " ".join(text.split())
-        if clean_text:
-            lines.append(f"[{date}] {sender}: {clean_text}")  # record formatted line
+        sender = msg.get("from") or "неизвестный"
+        date = str(msg.get("date") or "неизвестно когда").replace("T", " ")[:16]
+        lines.append(f"[{date}] {sender}: {clean_text}")
 
     return "\n".join(lines)
 
@@ -63,26 +63,27 @@ def analyze(
     chat_text: str,
     message_number: int,
 ) -> dict[str, Any]:
-    client = OpenAI(api_key=api_key, base_url=provider_url)
-    lines = chat_text.splitlines()[-message_number:]  # take last N lines
-    chat = "\n".join(lines)
+    lines = chat_text.splitlines()
+    recent_chat = "\n".join(lines[-message_number:] if message_number > 0 else [])
 
+    client = OpenAI(api_key=api_key, base_url=provider_url)
     response = client.chat.completions.create(
         model=model_name,
         messages=[
             {"role": "system", "content": system_prompt},
-            {"role": "user", "content": f"\n<chat>\n{chat}\n</chat>"},
+            {"role": "user", "content": f"<chat>\n{recent_chat}\n</chat>"},
         ],
         response_format={"type": "json_object"},
         temperature=0.2,
     )
-    content = response.choices[0].message.content  # get response content
+
+    content = response.choices[0].message.content
     if not content:
-        raise ValueError("Model could not analyze chat!")
+        raise ValueError("Model returned an empty response")
+
     try:
-        schema_response = OutputSchema.model_validate_json(
-            content
-        )  # parse and validate json
-    except ValidationError as e:
-        raise ValueError("JSON Validation Error!") from e
-    return schema_response.model_dump()  # convert to dict
+        parsed = OutputSchema.model_validate_json(content)
+    except ValidationError as exc:
+        raise ValueError("Model response failed schema validation") from exc
+
+    return parsed.model_dump()
