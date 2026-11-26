@@ -65,7 +65,7 @@ pip install openai pydantic rich
 Run the entry point:
 
 ```bash
-python main.py
+python src/main.py
 ```
 
 ### 1. Session Initialization (Prompted Once)
@@ -111,11 +111,9 @@ NAVI_Chat_Analyst/
 │   ├── main.py         # CLI entrypoint, session credential setup, interactive analysis loop
 │   ├── model_data.py   # Pydantic v2 schemas (Scores, OutputSchema) and system prompt
 │   └── output.py       # Rich terminal layout renderers and RGB score color mapping
-├── .gitignore
 ├── LICENSE
 ├── README.md
-├── sample_chat.txt     # Bundled test dialogue (200-line incident transcript)
-└── showcase.png
+└── sample_chat.txt     # Bundled test dialogue (200-line incident transcript)
 ```
 
 ---
