@@ -105,11 +105,17 @@ Responses are constrained (`response_format={"type": "json_object"}`, `temperatu
 ## Project Structure
 
 ```text
-├── main.py         # CLI entrypoint, session credential setup, interactive analysis loop
-├── logic.py        # Telegram JSON / plain TXT parser, tail slicer, OpenAI API pipeline
-├── model_data.py   # Pydantic v2 schemas (Scores, OutputSchema) and system prompt
-├── output.py       # Rich terminal layout renderers and RGB score color mapping
-└── sample_chat.txt # Bundled test dialogue (200-line incident transcript)
+NAVI_Chat_Analyst/
+├── src/
+│   ├── logic.py        # Telegram JSON / plain TXT parser, tail slicer, OpenAI API pipeline
+│   ├── main.py         # CLI entrypoint, session credential setup, interactive analysis loop
+│   ├── model_data.py   # Pydantic v2 schemas (Scores, OutputSchema) and system prompt
+│   └── output.py       # Rich terminal layout renderers and RGB score color mapping
+├── .gitignore
+├── LICENSE
+├── README.md
+├── sample_chat.txt     # Bundled test dialogue (200-line incident transcript)
+└── showcase.png
 ```
 
 ---
