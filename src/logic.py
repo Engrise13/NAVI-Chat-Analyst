@@ -27,18 +27,25 @@ def chat_parse(chat_path: str | Path) -> str:
     if not path.is_file():
         raise FileNotFoundError(f"Chat file not found: {path}")
 
-    content = path.read_text(encoding="utf-8", errors="replace")
+    if path.suffix.lower() != ".json":
+        text = path.read_text(encoding="utf-8-sig", errors="replace").strip()
+        if not text:
+            raise ValueError("Chat file is empty")
+        return text
+
     try:
-        json_content = json.loads(content)
-    except json.JSONDecodeError:
-        return content.strip()
+        content = path.read_text(encoding="utf-8-sig")
+        export = json.loads(content)
+    except UnicodeDecodeError as exc:
+        raise ValueError("Telegram JSON must be encoded in UTF-8") from exc
+    except json.JSONDecodeError as exc:
+        raise ValueError(
+            f"Invalid Telegram JSON at line {exc.lineno}, column {exc.colno}"
+        ) from exc
 
-    if not isinstance(json_content, dict):
-        return content.strip()
-
-    messages = json_content.get("messages")
+    messages = export.get("messages") if isinstance(export, dict) else None
     if not isinstance(messages, list):
-        return content.strip()
+        raise ValueError("Telegram JSON must contain a messages list")
 
     lines: list[str] = []
     for msg in messages:
@@ -52,6 +59,9 @@ def chat_parse(chat_path: str | Path) -> str:
         sender = msg.get("from") or "неизвестный"
         date = str(msg.get("date") or "неизвестно когда").replace("T", " ")[:16]
         lines.append(f"[{date}] {sender}: {clean_text}")
+
+    if not lines:
+        raise ValueError("Telegram export contains no text messages")
 
     return "\n".join(lines)
 
@@ -77,8 +87,11 @@ def analyze(
         temperature=0.2,
     )
 
+    if not response.choices:
+        raise ValueError("Model returned no choices")
+
     content = response.choices[0].message.content
-    if not content:
+    if not content or not content.strip():
         raise ValueError("Model returned an empty response")
 
     try:

@@ -14,7 +14,7 @@ A Python CLI that analyzes Telegram `.json` exports and plain-text `.txt` chat l
 
 ## Quick start
 
-Requires Python 3.10+ and access to an OpenAI-compatible API.
+Requires Python 3.10+ and access to an OpenAI-compatible API with a model that supports JSON mode.
 
 ```bash
 pip install -r requirements.txt
@@ -23,7 +23,7 @@ python src/main.py
 
 Enter the provider URL, API key, and model name when prompted.
 
-- `analyze` — Enter the path to a chat export or try `sample_chat.txt`. The tool analyzes the last 5,000 lines by default.
+- `analyze` — Enter the path to a chat export or try `sample_chat.txt`. The tool sends the last 5,000 lines to the selected provider by default.
 - `quit` — Exit the session.
 
 ## License

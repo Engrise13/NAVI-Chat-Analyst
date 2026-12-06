@@ -14,7 +14,7 @@ chat analysis engine built with [bold cyan]Python[/]
 • [bold green]model name[/]         target LLM identifier
 [dim]{"─" * 42}[/]
 • [bold green]chat export file[/]   Telegram .json or plain .txt log
-• [bold green]message number[/]     lines from the end (5000 is safe default)
+• [bold green]message number[/]     lines from the end (default: 5000)
 """
 
 
@@ -66,14 +66,16 @@ def main() -> None:
                 )
             chat_output(result)
 
-        except KeyboardInterrupt:
-            console.print("\n[red]Forcequit![/]")
-            break
+        except EOFError:
+            raise
         except Exception as error:  # noqa: BLE001
-            console.print(f"[red]{error}[/]")
+            console.print(str(error), style="red", markup=False)
 
 
 console = Console()
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (KeyboardInterrupt, EOFError):
+        console.print()
