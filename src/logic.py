@@ -54,11 +54,13 @@ def _parse_telegram(path: Path) -> str:
     if not isinstance(messages, list):
         raise TypeError("Telegram JSON must contain a messages list")
 
+    # collect one output line per text message
     lines: list[str] = []
     for msg in messages:
         if not isinstance(msg, dict) or msg.get("type") != "message":
             continue
 
+        # collapse whitespace so each message fits on one line
         clean_text = " ".join(_extract_message_text(msg.get("text")).split())
         if not clean_text:
             continue
