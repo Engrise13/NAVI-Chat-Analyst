@@ -1,5 +1,5 @@
 # NAVI CHAT ANALYST
-
+readme update pending, showcase update pending
 <p align="left">
   <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python" />
   <img src="https://img.shields.io/badge/OpenAI_API-Compatible-412991?style=flat-square&logo=openai&logoColor=white" alt="API" />
