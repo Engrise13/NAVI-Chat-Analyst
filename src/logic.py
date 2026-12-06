@@ -45,7 +45,7 @@ def chat_parse(chat_path: str | Path) -> str:
 
     messages = export.get("messages") if isinstance(export, dict) else None
     if not isinstance(messages, list):
-        raise ValueError("Telegram JSON must contain a messages list")
+        raise TypeError("Telegram JSON must contain a messages list")
 
     lines: list[str] = []
     for msg in messages:
