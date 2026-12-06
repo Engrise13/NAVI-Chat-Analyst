@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="License" />
 </p>
 
-A Python CLI that analyzes Telegram `.json` exports and plain-text `.txt` chat logs through an OpenAI-compatible API. It shows a summary and conversation scores in the terminal.
+A Python CLI that summarizes and scores Telegram `.json` exports and plain-text chat logs.
 
 ![NAVI Chat Analyst Showcase](showcase.png)
 
@@ -17,15 +17,14 @@ A Python CLI that analyzes Telegram `.json` exports and plain-text `.txt` chat l
 Requires Python 3.10+ and access to an OpenAI-compatible API with a model that supports JSON mode.
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 python src/main.py
 ```
 
-Enter the provider URL, API key, and model name when prompted.
+1. Enter your provider URL, API key, and model name.
+2. Choose `analyze` and enter `sample_chat.txt` or the path to your own chat.
+3. Press Enter to use the default limit of 5,000 lines or set a different limit.
 
-- `analyze` — Enter the path to a chat export or try `sample_chat.txt`. The tool sends the last 5,000 lines to the selected provider by default.
-- `quit` — Exit the session.
+The tool sends the latest lines within that limit to your provider.
 
-## License
-
-MIT
+[MIT License](LICENSE)

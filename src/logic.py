@@ -1,6 +1,5 @@
 import json
 from pathlib import Path
-from typing import Any
 
 from openai import OpenAI
 from pydantic import ValidationError
@@ -8,31 +7,39 @@ from pydantic import ValidationError
 from model_data import OutputSchema, system_prompt
 
 
-def _extract_message_text(raw_text: Any) -> str:
-    if isinstance(raw_text, list):
-        parts = [
-            item if isinstance(item, str) else str(item.get("text", ""))
-            for item in raw_text
-            if isinstance(item, (str, dict))
-        ]
-        text = "".join(parts)
-    else:
-        text = str(raw_text)
+def _extract_message_text(raw_text: object) -> str:
+    if isinstance(raw_text, str):
+        return raw_text
+    if not isinstance(raw_text, list):
+        return ""
 
-    return " ".join(text.split())
+    # formatted Telegram messages can mix plain strings and text objects
+    parts = []
+    for part in raw_text:
+        if isinstance(part, dict):
+            part = part.get("text")
+        if isinstance(part, str):
+            parts.append(part)
+    return "".join(parts)  # join the pieces without adding spaces
 
 
 def chat_parse(chat_path: str | Path) -> str:
+    # paths pasted into the prompt may come wrapped in quotes
     path = Path(str(chat_path).strip("'\""))
     if not path.is_file():
         raise FileNotFoundError(f"Chat file not found: {path}")
 
-    if path.suffix.lower() != ".json":
-        text = path.read_text(encoding="utf-8-sig", errors="replace").strip()
-        if not text:
-            raise ValueError("Chat file is empty")
-        return text
+    if path.suffix.lower() == ".json":
+        return _parse_telegram(path)
 
+    # some text editors add a UTF-8 BOM at the start of the file
+    text = path.read_text(encoding="utf-8-sig", errors="replace").strip()
+    if not text:
+        raise ValueError("Chat file is empty")
+    return text
+
+
+def _parse_telegram(path: Path) -> str:
     try:
         content = path.read_text(encoding="utf-8-sig")
         export = json.loads(content)
@@ -52,7 +59,7 @@ def chat_parse(chat_path: str | Path) -> str:
         if not isinstance(msg, dict) or msg.get("type") != "message":
             continue
 
-        clean_text = _extract_message_text(msg.get("text", ""))
+        clean_text = " ".join(_extract_message_text(msg.get("text")).split())
         if not clean_text:
             continue
 
@@ -72,7 +79,7 @@ def analyze(
     model_name: str,
     chat_text: str,
     message_number: int,
-) -> dict[str, Any]:
+) -> OutputSchema:
     lines = chat_text.splitlines()
     recent_chat = "\n".join(lines[-message_number:] if message_number > 0 else [])
 
@@ -95,8 +102,6 @@ def analyze(
         raise ValueError("Model returned an empty response")
 
     try:
-        parsed = OutputSchema.model_validate_json(content)
+        return OutputSchema.model_validate_json(content)
     except ValidationError as exc:
         raise ValueError("Model response failed schema validation") from exc
-
-    return parsed.model_dump()

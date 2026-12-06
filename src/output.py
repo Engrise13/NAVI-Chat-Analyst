@@ -1,20 +1,14 @@
-from typing import Any
-
 from rich.columns import Columns
 from rich.console import Console
 from rich.markup import escape
 from rich.panel import Panel
 
+from model_data import OutputSchema
+
 console = Console()
 
 
-def score_color(num: Any) -> str:
-    try:
-        val = int(num)
-    except (TypeError, ValueError):
-        val = 50
-
-    val = max(0, min(100, val))
+def score_color(val: int) -> str:
     if val <= 50:
         red = 255
         green = int(255 * val / 50)
@@ -24,56 +18,37 @@ def score_color(num: Any) -> str:
     return f"bold #{red:02x}{green:02x}00"
 
 
-def _text_panel(value: Any, title: str, border_style: str) -> Panel:
-    text = escape(str(value or ""))
+def _text_panel(value: str, title: str, border_style: str) -> Panel:
     return Panel(
-        text or "[dim red]None[/]",
+        escape(value) or "[dim red]None[/]",
         title=title,
         border_style=border_style,
     )
 
 
-def _list_panel(items: Any, title: str, border_style: str, bullet_style: str) -> Panel:
-    if isinstance(items, list) and items:
-        body = "\n".join(f"[{bullet_style}]• {escape(str(item))}[/]" for item in items)
-    else:
-        body = "[dim red]None[/]"
-    return Panel(body, title=title, border_style=border_style)
+def _list_panel(items: list[str], title: str, style: str) -> Panel:
+    body = "\n".join(f"[{style}]• {escape(item)}[/]" for item in items)
+    return Panel(body, title=title, border_style=style)
 
 
-def chat_output(input_json: dict[str, Any]) -> None:
-    summary = _text_panel(input_json.get("summary"), "chat summary", "bold green")
-    intent = _text_panel(
-        input_json.get("primary_intent"), "primary intent", "bold cyan"
-    )
-    emotional_tone = _text_panel(
-        input_json.get("emotional_tone"), "emotional tone", "bold cyan"
-    )
+def chat_output(result: OutputSchema) -> None:
+    summary = _text_panel(result.summary, "chat summary", "bold green")
+    intent = _text_panel(result.primary_intent, "primary intent", "bold cyan")
+    emotional_tone = _text_panel(result.emotional_tone, "emotional tone", "bold cyan")
+    topics_card = _list_panel(result.key_topics, "key topics", "bold magenta")
 
-    topics_card = _list_panel(
-        input_json.get("key_topics"), "key topics", "bold magenta", "bold magenta"
-    )
-
-    scores = input_json.get("scores")
-    scores_lines = (
-        [
-            f"[bold magenta]{escape(str(key))}:[/] [{score_color(value)}]{escape(str(value))}%[/]"
-            for key, value in scores.items()
-        ]
-        if isinstance(scores, dict)
-        else []
-    )
+    scores_lines = [
+        f"[bold magenta]{key}:[/] [{score_color(value)}]{value}%[/]"
+        for key, value in result.scores.model_dump().items()
+    ]
     scores_card = Panel(
-        "\n".join(scores_lines) if scores_lines else "[dim red]None[/]",
+        "\n".join(scores_lines),
         title="chat scores",
         border_style="bold magenta",
     )
 
     outcomes_card = _list_panel(
-        input_json.get("outcomes_and_open_questions"),
-        "outcomes and open questions",
-        "bold green",
-        "bold green",
+        result.outcomes_and_open_questions, "outcomes and open questions", "bold green"
     )
 
     console.print(summary)

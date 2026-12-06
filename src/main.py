@@ -5,17 +5,7 @@ from rich.prompt import IntPrompt, Prompt
 from logic import analyze, chat_parse
 from output import chat_output
 
-BANNER_TEXT = f"""
-chat analysis engine built with [bold cyan]Python[/]
-[bold magenta]details needed:[/]
-[dim]{"─" * 42}[/]
-• [bold green]provider URL[/]       OpenAI-compatible endpoint
-• [bold green]API key[/]            model access token
-• [bold green]model name[/]         target LLM identifier
-[dim]{"─" * 42}[/]
-• [bold green]chat export file[/]   Telegram .json or plain .txt log
-• [bold green]message number[/]     lines from the end (default: 5000)
-"""
+console = Console()
 
 
 def _ask_non_empty(label: str, *, password: bool = False) -> str:
@@ -29,7 +19,11 @@ def _ask_non_empty(label: str, *, password: bool = False) -> str:
 def main() -> None:
     console.clear()
     console.print(
-        Panel(BANNER_TEXT, title="NAVI chat analyst v1.0", border_style="bold green")
+        Panel(
+            "Open a Telegram JSON export or a text log like sample_chat.txt.",
+            title="NAVI chat analyst v1.0",
+            border_style="bold green",
+        )
     )
 
     provider_url = _ask_non_empty("provider URL")
@@ -37,24 +31,22 @@ def main() -> None:
     model_name = _ask_non_empty("model name")
 
     while True:
+        action = Prompt.ask(
+            "[bold green]choose action[/]",
+            choices=["analyze", "quit"],
+            default="analyze",
+        )
+        if action == "quit":
+            console.print("[red]Quit![/]")
+            return
+
+        chat_export = _ask_non_empty("chat export file")
+        message_number = IntPrompt.ask("[bold green]lines to analyze[/]", default=5000)
+        if message_number <= 0:
+            console.print("[red]enter a positive number of lines[/]")
+            continue
+
         try:
-            action = Prompt.ask(
-                "[bold green]choose action[/]",
-                choices=["analyze", "quit"],
-                default="analyze",
-            )
-            if action == "quit":
-                console.print("[red]Quit![/]")
-                break
-
-            chat_export = _ask_non_empty("chat export file")
-            message_number = IntPrompt.ask(
-                "[bold green]message number[/]", default=5000
-            )
-            if message_number <= 0:
-                console.print("[red]message number must be greater than 0[/]")
-                continue
-
             chat_text = chat_parse(chat_export)
             with console.status("[bold cyan]analyzing...[/]"):
                 result = analyze(
@@ -66,13 +58,9 @@ def main() -> None:
                 )
             chat_output(result)
 
-        except EOFError:
-            raise
         except Exception as error:  # noqa: BLE001
             console.print(str(error), style="red", markup=False)
 
-
-console = Console()
 
 if __name__ == "__main__":
     try:
