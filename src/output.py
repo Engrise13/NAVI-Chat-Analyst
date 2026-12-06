@@ -19,30 +19,24 @@ def score_color(val: int) -> str:
     return f"bold #{red:02x}{green:02x}00"  # the blue channel stays at zero
 
 
-def _panel(
-    value: str,
-    title: str,
-    border_style: str,
-    *,  # require markup to be passed by name
-    markup: bool = False,
-) -> Panel:
-    if not markup:
-        value = escape(value)
-    return Panel(value, title=title, border_style=border_style)
-
-
 def chat_output(result: OutputSchema) -> None:
-    console.print(_panel(result.summary, "chat summary", "bold green"))
+    summary_card = Panel(
+        escape(result.summary), title="chat summary", border_style="bold green"
+    )
+    console.print(summary_card)
 
     intent = f"primary intent: {result.primary_intent}"
     tone = f"emotional tone: {result.emotional_tone}"
-    console.print(_panel(f"{intent}\n{tone}", "intent and tone", "bold cyan"))
+    intent_card = Panel(
+        escape(f"{intent}\n{tone}"), title="intent and tone", border_style="bold cyan"
+    )
+    console.print(intent_card)
 
     topic_lines = []
     for topic in result.key_topics:
         topic_lines.append(f"[bold magenta]• {escape(topic)}[/]")
-    topics_card = _panel(
-        "\n".join(topic_lines), "key topics", "bold magenta", markup=True
+    topics_card = Panel(
+        "\n".join(topic_lines), title="key topics", border_style="bold magenta"
     )
 
     scores = result.scores.model_dump()  # convert the Pydantic model to a dictionary
@@ -52,15 +46,17 @@ def chat_output(result: OutputSchema) -> None:
         line = f"[bold magenta]{name}:[/] [{color}]{value}%[/]"
         score_lines.append(line)
 
-    scores_card = _panel(
-        "\n".join(score_lines), "chat scores", "bold magenta", markup=True
+    scores_card = Panel(
+        "\n".join(score_lines), title="chat scores", border_style="bold magenta"
     )
     console.print(Columns([topics_card, scores_card], equal=True, expand=True))
 
     outcome_lines = []
     for outcome in result.outcomes_and_open_questions:
         outcome_lines.append(f"• {outcome}")
-    outcomes_card = _panel(
-        "\n".join(outcome_lines), "outcomes and open questions", "bold green"
+    outcomes_card = Panel(
+        escape("\n".join(outcome_lines)),
+        title="outcomes and open questions",
+        border_style="bold green",
     )
     console.print(outcomes_card)
