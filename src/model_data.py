@@ -2,7 +2,9 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
-NonEmptyText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+NonEmptyText = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1)
+]  # restrict empty answers without any characters (only whitespaces)
 
 
 class Scores(BaseModel):
