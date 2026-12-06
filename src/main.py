@@ -10,7 +10,7 @@ DEFAULT_CHARACTER_LIMIT = 50_000
 console = Console()
 
 
-def _ask_non_empty(label: str, *, password: bool = False) -> str:
+def ask_non_empty(label: str, *, password: bool = False) -> str:
     while True:
         value = Prompt.ask(f"[bold green]{label}[/]", password=password).strip()
         if value:
@@ -29,9 +29,9 @@ def main() -> None:
         )
     )
 
-    provider_url = _ask_non_empty("provider URL")
-    api_key = _ask_non_empty("API key", password=True)
-    model_name = _ask_non_empty("model name")
+    provider_url = ask_non_empty("provider URL")
+    api_key = ask_non_empty("API key", password=True)
+    model_name = ask_non_empty("model name")
 
     while True:
         action = Prompt.ask(
@@ -43,7 +43,7 @@ def main() -> None:
             console.print("[red]Quit![/]")
             return
 
-        chat_export = _ask_non_empty("chat export file")
+        chat_export = ask_non_empty("chat export file")
         character_limit = IntPrompt.ask(
             "[bold green]character limit[/]", default=DEFAULT_CHARACTER_LIMIT
         )
@@ -64,7 +64,6 @@ def main() -> None:
                     chat_text=chat_text,
                 )
             chat_output(result)
-
         except Exception as error:  # noqa: BLE001
             console.print(str(error), style="red", markup=False)
 

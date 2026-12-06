@@ -7,7 +7,7 @@ from pydantic import ValidationError
 from model_data import OutputSchema, system_prompt
 
 
-def _extract_message_text(raw_text: object) -> str:
+def extract_message_text(raw_text: object) -> str:
     if isinstance(raw_text, str):
         return raw_text
     if not isinstance(raw_text, list):
@@ -30,7 +30,7 @@ def chat_parse(chat_path: str | Path) -> str:
         raise FileNotFoundError(f"Chat file not found: {path}")
 
     if path.suffix.lower() == ".json":
-        return _parse_telegram(path)
+        return parse_telegram(path)
 
     # some text editors add a UTF-8 BOM at the start of the file
     text = path.read_text(encoding="utf-8-sig", errors="replace").strip()
@@ -39,7 +39,7 @@ def chat_parse(chat_path: str | Path) -> str:
     return text
 
 
-def _parse_telegram(path: Path) -> str:
+def parse_telegram(path: Path) -> str:
     try:
         content = path.read_text(encoding="utf-8-sig")
         export = json.loads(content)
@@ -61,7 +61,7 @@ def _parse_telegram(path: Path) -> str:
             continue
 
         # collapse whitespace so each message fits on one line
-        clean_text = " ".join(_extract_message_text(msg.get("text")).split())
+        clean_text = " ".join(extract_message_text(msg.get("text")).split())
         if not clean_text:
             continue
 
