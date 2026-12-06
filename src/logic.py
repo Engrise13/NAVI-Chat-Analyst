@@ -89,7 +89,7 @@ def analyze(
             {"role": "user", "content": f"<chat>\n{chat_text}\n</chat>"},
         ],
         response_format={"type": "json_object"},
-        temperature=0.2,
+        temperature=0.2,  # use a low temperature for less random output
     )
 
     if not response.choices:
@@ -99,6 +99,7 @@ def analyze(
     if not content or not content.strip():
         raise ValueError("Model returned an empty response")
 
+    # check that the JSON response matches the expected fields and score ranges
     try:
         return OutputSchema.model_validate_json(content)
     except ValidationError as exc:
