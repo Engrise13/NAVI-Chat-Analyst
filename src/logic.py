@@ -78,17 +78,13 @@ def analyze(
     api_key: str,
     model_name: str,
     chat_text: str,
-    message_number: int,
 ) -> OutputSchema:
-    lines = chat_text.splitlines()
-    recent_chat = "\n".join(lines[-message_number:] if message_number > 0 else [])
-
-    client = OpenAI(api_key=api_key, base_url=provider_url)
+    client = OpenAI(api_key=api_key, base_url=provider_url, timeout=90.0, max_retries=0)
     response = client.chat.completions.create(
         model=model_name,
         messages=[
             {"role": "system", "content": system_prompt},
-            {"role": "user", "content": f"<chat>\n{recent_chat}\n</chat>"},
+            {"role": "user", "content": f"<chat>\n{chat_text}\n</chat>"},
         ],
         response_format={"type": "json_object"},
         temperature=0.2,

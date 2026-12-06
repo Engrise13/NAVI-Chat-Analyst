@@ -5,6 +5,8 @@ from rich.prompt import IntPrompt, Prompt
 from logic import analyze, chat_parse
 from output import chat_output
 
+DEFAULT_CHARACTER_LIMIT = 50_000
+
 console = Console()
 
 
@@ -20,7 +22,8 @@ def main() -> None:
     console.clear()
     console.print(
         Panel(
-            "Open a Telegram JSON export or a text log like sample_chat.txt.",
+            "Open a Telegram JSON export or a text log like sample_chat.txt.\n"
+            f"Default limit: last {DEFAULT_CHARACTER_LIMIT:,} characters.",
             title="NAVI chat analyst v1.0",
             border_style="bold green",
         )
@@ -41,20 +44,24 @@ def main() -> None:
             return
 
         chat_export = _ask_non_empty("chat export file")
-        message_number = IntPrompt.ask("[bold green]lines to analyze[/]", default=5000)
-        if message_number <= 0:
-            console.print("[red]enter a positive number of lines[/]")
+        character_limit = IntPrompt.ask(
+            "[bold green]character limit[/]", default=DEFAULT_CHARACTER_LIMIT
+        )
+        if character_limit <= 0:
+            console.print("[red]enter a positive number of characters[/]")
             continue
 
         try:
             chat_text = chat_parse(chat_export)
+            if len(chat_text) > character_limit:
+                chat_text = chat_text[-character_limit:]
+                console.print(f"Sending only the last {character_limit:,} characters.")
             with console.status("[bold cyan]analyzing...[/]"):
                 result = analyze(
                     provider_url=provider_url,
                     api_key=api_key,
                     model_name=model_name,
                     chat_text=chat_text,
-                    message_number=message_number,
                 )
             chat_output(result)
 

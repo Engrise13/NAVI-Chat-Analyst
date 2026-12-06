@@ -23,8 +23,9 @@ python src/main.py
 
 1. Enter your provider URL, API key, and model name.
 2. Choose `analyze` and enter `sample_chat.txt` or the path to your own chat.
-3. Press Enter to use the default limit of 5,000 lines or set a different limit.
+3. Press Enter to use the default limit of 50,000 characters or set a different limit.
 
-The tool sends the latest lines within that limit to your provider.
+If the chat exceeds the limit, the tool tells you and sends only the last characters
+within that limit. Token counts depend on the model and the text.
 
 [MIT License](LICENSE)
