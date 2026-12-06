@@ -1,4 +1,8 @@
-from pydantic import BaseModel, ConfigDict, Field
+from typing import Annotated
+
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+
+NonEmptyText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 
 class Scores(BaseModel):
@@ -14,11 +18,11 @@ class Scores(BaseModel):
 class OutputSchema(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    summary: str
-    primary_intent: str
-    key_topics: list[str] = Field(min_length=1, max_length=5)
-    emotional_tone: str
-    outcomes_and_open_questions: list[str] = Field(min_length=1, max_length=5)
+    summary: NonEmptyText
+    primary_intent: NonEmptyText
+    key_topics: list[NonEmptyText] = Field(min_length=1, max_length=5)
+    emotional_tone: NonEmptyText
+    outcomes_and_open_questions: list[NonEmptyText] = Field(min_length=1, max_length=5)
     scores: Scores
 
 
