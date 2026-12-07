@@ -1,31 +1,34 @@
-# NAVI CHAT ANALYST
-readme update pending, showcase update pending
+# navi chat analyst
+
 <p align="left">
-  <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python" />
-  <img src="https://img.shields.io/badge/OpenAI_API-Compatible-412991?style=flat-square&logo=openai&logoColor=white" alt="API" />
-  <img src="https://img.shields.io/badge/Pydantic-v2-E92063?style=flat-square&logo=pydantic&logoColor=white" alt="Pydantic" />
-  <img src="https://img.shields.io/badge/Rich-CLI-00D26A?style=flat-square" alt="Rich" />
-  <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="License" />
+  <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white" alt="python" />
+  <img src="https://img.shields.io/badge/OpenAI_API-Compatible-412991?style=flat-square&logo=openai&logoColor=white" alt="api" />
+  <img src="https://img.shields.io/badge/Pydantic-v2-E92063?style=flat-square&logo=pydantic&logoColor=white" alt="pydantic" />
+  <img src="https://img.shields.io/badge/Rich-CLI-00D26A?style=flat-square" alt="rich" />
+  <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="license" />
 </p>
 
-A Python CLI that summarizes and scores Telegram `.json` exports and plain-text chat logs.
+a terminal tool for analyzing a single telegram `.json` export or a plain-text chat log.
 
-![NAVI Chat Analyst Showcase](showcase.png)
+![navi chat analyst with a sample response](showcase.png)
 
-## Quick start
+*the screenshot shows an earlier version of the cli. an updated showcase is pending.*
 
-Requires Python 3.10+ and access to an OpenAI-compatible API with a model that supports JSON mode.
+## quick start
+
+requires python 3.10+ and an openai-compatible chat completions endpoint with a model that supports json mode.
 
 ```bash
 python -m pip install -r requirements.txt
 python src/main.py
 ```
 
-1. Enter your provider URL, API key, and model name.
-2. Choose `analyze` and enter `sample_chat.txt` or the path to your own chat.
-3. Press Enter to use the default limit of 50,000 characters or set a different limit.
+enter the provider url, api key, and model name. choose `analyze` and try `sample_chat.txt` or your own chat file.
 
-If the chat exceeds the limit, the tool tells you and sends only the last characters
-within that limit. Token counts depend on the model and the text.
+## behavior
 
-[MIT License](LICENSE)
+- parses telegram messages locally and sends the last 50,000 characters by default. the limit can be changed for each analysis.
+- sets a 300-second api timeout with no automatic retries.
+- validates the response with pydantic and displays a summary, intent, tone, key topics, outcomes, and five scores with rich.
+
+[mit license](LICENSE)

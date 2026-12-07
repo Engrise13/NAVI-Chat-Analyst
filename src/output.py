@@ -43,7 +43,7 @@ def chat_output(result: OutputSchema) -> None:
     )
 
     # scores card
-    scores = result.scores.model_dump()  # convert the Pydantic model to a dictionary
+    scores = result.scores.model_dump()  # convert the pydantic model to a dictionary
     score_lines = []
     for name, value in scores.items():
         color = score_color(value)

@@ -10,7 +10,11 @@ DEFAULT_CHARACTER_LIMIT = 50_000
 console = Console()
 
 
-def ask_non_empty(label: str, *, password: bool = False) -> str:
+def ask_non_empty(
+    label: str,
+    *,
+    password: bool = False,  # pass by name and hide input when true
+) -> str:
     while True:
         value = Prompt.ask(f"[bold green]{label}[/]", password=password).strip()
         if value:
@@ -22,15 +26,15 @@ def main() -> None:
     console.clear()
     console.print(
         Panel(
-            "Open a Telegram JSON export or a text log like sample_chat.txt.\n"
-            f"Default limit: last {DEFAULT_CHARACTER_LIMIT:,} characters.",
-            title="NAVI chat analyst v1.0",
+            "open a telegram json export or a text log like sample_chat.txt.\n"
+            f"default limit: last {DEFAULT_CHARACTER_LIMIT:,} characters.",
+            title="navi chat analyst v1.0",
             border_style="bold green",
         )
     )
 
-    provider_url = ask_non_empty("provider URL")
-    api_key = ask_non_empty("API key", password=True)
+    provider_url = ask_non_empty("provider url")
+    api_key = ask_non_empty("api key", password=True)
     model_name = ask_non_empty("model name")
 
     while True:
@@ -40,7 +44,7 @@ def main() -> None:
             default="analyze",
         )
         if action == "quit":
-            console.print("[red]Quit![/]")
+            console.print("[red]quit[/]")
             return
 
         chat_export = ask_non_empty("chat export file")
@@ -55,7 +59,7 @@ def main() -> None:
             chat_text = chat_parse(chat_export)
             if len(chat_text) > character_limit:
                 chat_text = chat_text[-character_limit:]
-                console.print(f"Sending only the last {character_limit:,} characters.")
+                console.print(f"sending only the last {character_limit:,} characters.")
             with console.status("[bold cyan]analyzing...[/]"):
                 result = analyze(
                     provider_url=provider_url,
@@ -65,7 +69,7 @@ def main() -> None:
                 )
             chat_output(result)
         except Exception as error:  # noqa: BLE001
-            console.print(str(error), style="red", markup=False)
+            console.print(str(error), style="red", markup=False, highlight=False)
 
 
 if __name__ == "__main__":
