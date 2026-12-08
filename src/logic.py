@@ -32,7 +32,7 @@ def chat_parse(chat_path: str | Path) -> str:
     if path.suffix.lower() == ".json":
         return parse_telegram(path)
 
-    # some text editors add a utf-8 bom at the start of the file
+    # some text editors add a UTF-8 BOM at the start of the file
     text = path.read_text(encoding="utf-8-sig", errors="replace").strip()
     if not text:
         raise ValueError("chat file is empty")
@@ -44,17 +44,16 @@ def parse_telegram(path: Path) -> str:
         content = path.read_text(encoding="utf-8-sig")
         export = json.loads(content)
     except UnicodeDecodeError as exc:
-        raise ValueError("telegram json must be encoded in utf-8") from exc
+        raise ValueError("telegram JSON must be encoded in UTF-8") from exc
     except json.JSONDecodeError as exc:
         raise ValueError(
-            f"invalid telegram json at line {exc.lineno}, column {exc.colno}"
+            f"invalid telegram JSON at line {exc.lineno}, column {exc.colno}"
         ) from exc
 
     messages = export.get("messages") if isinstance(export, dict) else None
     if not isinstance(messages, list):
-        raise TypeError("telegram json must contain a messages list")
+        raise TypeError("telegram JSON must contain a messages list")
 
-    # collect one output line per text message
     lines: list[str] = []
     for msg in messages:
         if not isinstance(msg, dict) or msg.get("type") != "message":
@@ -86,6 +85,7 @@ def analyze(
     )
     response = client.chat.completions.create(
         model=model_name,
+        temperature=0.2,
         messages=[
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": f"<chat>\n{chat_text}\n</chat>"},
@@ -100,7 +100,6 @@ def analyze(
     if not content or not content.strip():
         raise ValueError("model returned an empty response")
 
-    # check that the json response matches the expected fields and score ranges
     try:
         return OutputSchema.model_validate_json(content)
     except ValidationError as exc:

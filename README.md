@@ -1,8 +1,8 @@
-# NAVI Chat Analyst
+# NAVI chat analyst
 
 <p align="left">
   <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white" alt="python" />
-  <img src="https://img.shields.io/badge/OpenAI_API-Compatible-412991?style=flat-square&logo=openai&logoColor=white" alt="api" />
+  <img src="https://img.shields.io/badge/OpenAI_API-Compatible-412991?style=flat-square&logo=openai&logoColor=white" alt="API" />
   <img src="https://img.shields.io/badge/Pydantic-v2-E92063?style=flat-square&logo=pydantic&logoColor=white" alt="pydantic" />
   <img src="https://img.shields.io/badge/Rich-CLI-00D26A?style=flat-square" alt="rich" />
   <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="license" />
@@ -10,25 +10,26 @@
 
 a terminal tool for analyzing a single telegram `.json` export or a plain-text chat log.
 
-![navi chat analyst with a sample response](showcase.png)
-
-*the screenshot shows an earlier version of the cli. an updated showcase is pending.*
+![NAVI chat analyst with a sample response](showcase.png)
 
 ## quick start
 
-requires python 3.10+ and an openai-compatible chat completions endpoint with a model that supports json mode.
+requires python 3.10+ and an OpenAI-compatible chat completions endpoint with a model that supports JSON mode.
+
+the model must also accept `temperature=0.2`. models that reject this value will fail with an API error.
 
 ```bash
 python -m pip install -r requirements.txt
 python src/main.py
 ```
 
-enter the provider url, api key, and model name. choose `analyze` and try `sample_chat.txt` or your own chat file.
+enter the provider URL, API key, and model name. choose `analyze` and try `sample_chat.txt` or your own chat file.
 
 ## behavior
 
 - parses telegram messages locally and sends the last 50,000 characters by default. the limit can be changed for each analysis.
-- sets a 300-second api timeout with no automatic retries.
+- sends model requests with a temperature of `0.2`.
+- sets a 300-second API timeout with no automatic retries.
 - validates the response with pydantic and displays a summary, intent, tone, key topics, outcomes, and five scores with rich.
 
-[mit license](LICENSE)
+[MIT license](LICENSE)

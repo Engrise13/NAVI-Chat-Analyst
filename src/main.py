@@ -13,7 +13,7 @@ console = Console()
 def ask_non_empty(
     label: str,
     *,
-    password: bool = False,  # pass by name and hide input when true
+    password: bool = False,
 ) -> str:
     while True:
         value = Prompt.ask(f"[bold green]{label}[/]", password=password).strip()
@@ -26,15 +26,15 @@ def main() -> None:
     console.clear()
     console.print(
         Panel(
-            "open a telegram json export or a text log like sample_chat.txt.\n"
+            "open a telegram JSON export or a text log like sample_chat.txt.\n"
             f"default limit: last {DEFAULT_CHARACTER_LIMIT:,} characters.",
-            title="navi chat analyst v1.0",
+            title="NAVI chat analyst",
             border_style="bold green",
         )
     )
 
-    provider_url = ask_non_empty("provider url")
-    api_key = ask_non_empty("api key", password=True)
+    provider_url = ask_non_empty("provider URL")
+    api_key = ask_non_empty("API key", password=True)
     model_name = ask_non_empty("model name")
 
     while True:
