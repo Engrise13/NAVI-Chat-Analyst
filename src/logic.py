@@ -4,7 +4,7 @@ from pathlib import Path
 from openai import OpenAI
 from pydantic import ValidationError
 
-from model_data import OutputSchema, system_prompt
+from model_data import SYSTEM_PROMPT, OutputSchema
 
 
 def extract_message_text(raw_text: object) -> str:
@@ -23,7 +23,7 @@ def extract_message_text(raw_text: object) -> str:
     return "".join(parts)  # join the pieces without adding spaces
 
 
-def chat_parse(chat_path: str | Path) -> str:
+def parse_chat(chat_path: str | Path) -> str:
     # paths pasted into the prompt may come wrapped in quotes
     path = Path(str(chat_path).strip("'\""))
     if not path.is_file():
@@ -87,7 +87,7 @@ def analyze(
         model=model_name,
         temperature=0.2,
         messages=[
-            {"role": "system", "content": system_prompt},
+            {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": f"<chat>\n{chat_text}\n</chat>"},
         ],
         response_format={"type": "json_object"},

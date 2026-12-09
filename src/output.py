@@ -5,7 +5,20 @@ from rich.panel import Panel
 
 from model_data import OutputSchema
 
-console = Console()
+
+APP_NAME = "NAVI chat analyst"
+
+
+def print_banner(console: Console, default_character_limit: int) -> None:
+    console.clear()
+    console.print(
+        Panel(
+            "open a telegram JSON export or a text log like sample_chat.txt.\n"
+            f"default limit: last {default_character_limit:,} characters.",
+            title=APP_NAME,
+            border_style="bold green",
+        )
+    )
 
 
 def score_color(val: int) -> str:
@@ -19,7 +32,7 @@ def score_color(val: int) -> str:
     return f"bold #{red:02x}{green:02x}00"  # the blue channel stays at zero
 
 
-def chat_output(result: OutputSchema) -> None:
+def print_analysis(console: Console, result: OutputSchema) -> None:
     summary_card = Panel(
         escape(result.summary), title="chat summary", border_style="bold green"
     )
