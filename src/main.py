@@ -3,10 +3,9 @@ from functools import partial
 from rich.console import Console
 from rich.prompt import IntPrompt, Prompt
 
-from logic import analyze, parse_chat
-from output import print_analysis, print_banner
-
-DEFAULT_CHARACTER_LIMIT = 50_000
+import data
+import logic
+import output
 
 console = Console()
 
@@ -22,31 +21,28 @@ def ask_non_empty(label: str, *, password: bool = False) -> str:
 
 
 def handle_analyze(provider_url: str, api_key: str, model_name: str) -> None:
-    chat_export = ask_non_empty("chat export file")
+    chat_path = ask_non_empty("chat export file")
     character_limit = IntPrompt.ask(
-        "[bold green]character limit[/]", console=console, default=DEFAULT_CHARACTER_LIMIT
+        "[bold green]character limit[/]",
+        console=console,
+        default=data.DEFAULT_CHARACTER_LIMIT,
     )
-    if character_limit <= 0:
-        console.print("[red]enter a positive number of characters[/]")
-        return
-
-    chat_text = parse_chat(chat_export)
-    if len(chat_text) > character_limit:
-        chat_text = chat_text[-character_limit:]
+    chat_text, truncated = logic.prepare_chat(chat_path, character_limit)
+    if truncated:
         console.print(f"sending only the last {character_limit:,} characters.")
 
     with console.status("[bold cyan]analyzing...[/]"):
-        result = analyze(
+        result = logic.analyze(
             provider_url=provider_url,
             api_key=api_key,
             model_name=model_name,
             chat_text=chat_text,
         )
-    print_analysis(console, result)
+    output.print_analysis(console, result)
 
 
 def main() -> None:
-    print_banner(console, DEFAULT_CHARACTER_LIMIT)
+    output.print_banner(console)
 
     provider_url = ask_non_empty("provider URL")
     api_key = ask_non_empty("API key", password=True)

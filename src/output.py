@@ -3,33 +3,30 @@ from rich.console import Console
 from rich.markup import escape
 from rich.panel import Panel
 
-from model_data import OutputSchema
+from data import DEFAULT_CHARACTER_LIMIT, OutputSchema
 
 
-APP_NAME = "NAVI chat analyst"
-
-
-def print_banner(console: Console, default_character_limit: int) -> None:
+def print_banner(console: Console) -> None:
     console.clear()
     console.print(
         Panel(
             "open a telegram JSON export or a text log like sample_chat.txt.\n"
-            f"default limit: last {default_character_limit:,} characters.",
-            title=APP_NAME,
+            f"default limit: last {DEFAULT_CHARACTER_LIMIT:,} characters.",
+            title="NAVI chat analyst",
             border_style="bold green",
         )
     )
 
 
-def score_color(val: int) -> str:
+def score_color(score: int) -> str:
     # fade from red through yellow to green as the score increases
-    if val <= 50:
+    if score <= 50:
         red = 255
-        green = int(255 * val / 50)
+        green = int(255 * score / 50)
     else:
-        red = int(255 * (100 - val) / 50)
+        red = int(255 * (100 - score) / 50)
         green = 255
-    return f"bold #{red:02x}{green:02x}00"  # the blue channel stays at zero
+    return f"bold #{red:02x}{green:02x}00"
 
 
 def print_analysis(console: Console, result: OutputSchema) -> None:
@@ -52,12 +49,10 @@ def print_analysis(console: Console, result: OutputSchema) -> None:
         "\n".join(topic_lines), title="key topics", border_style="bold magenta"
     )
 
-    scores = result.scores.model_dump()
     score_lines = []
-    for name, value in scores.items():
+    for name, value in result.scores.model_dump().items():
         color = score_color(value)
-        line = f"[bold magenta]• {name}:[/] [{color}]{value}%[/]"
-        score_lines.append(line)
+        score_lines.append(f"[bold magenta]• {name}:[/] [{color}]{value}%[/]")
     scores_card = Panel(
         "\n".join(score_lines), title="chat scores", border_style="bold magenta"
     )

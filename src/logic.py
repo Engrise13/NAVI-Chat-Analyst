@@ -4,7 +4,7 @@ from pathlib import Path
 from openai import OpenAI
 from pydantic import ValidationError
 
-from model_data import SYSTEM_PROMPT, OutputSchema
+from data import API_TIMEOUT_SECONDS, SYSTEM_PROMPT, OutputSchema
 
 
 def extract_message_text(raw_text: object) -> str:
@@ -20,7 +20,7 @@ def extract_message_text(raw_text: object) -> str:
             part = part.get("text")
         if isinstance(part, str):
             parts.append(part)
-    return "".join(parts)  # join the pieces without adding spaces
+    return "".join(parts)
 
 
 def parse_chat(chat_path: str | Path) -> str:
@@ -41,8 +41,8 @@ def parse_chat(chat_path: str | Path) -> str:
 
 def parse_telegram(path: Path) -> str:
     try:
-        content = path.read_text(encoding="utf-8-sig")
-        export = json.loads(content)
+        with path.open(encoding="utf-8-sig") as file:
+            export = json.load(file)
     except UnicodeDecodeError as exc:
         raise ValueError("telegram JSON must be encoded in UTF-8") from exc
     except json.JSONDecodeError as exc:
@@ -55,23 +55,31 @@ def parse_telegram(path: Path) -> str:
         raise TypeError("telegram JSON must contain a messages list")
 
     lines: list[str] = []
-    for msg in messages:
-        if not isinstance(msg, dict) or msg.get("type") != "message":
+    for message in messages:
+        if not isinstance(message, dict) or message.get("type") != "message":
             continue
 
         # collapse whitespace so each message fits on one line
-        clean_text = " ".join(extract_message_text(msg.get("text")).split())
+        clean_text = " ".join(extract_message_text(message.get("text")).split())
         if not clean_text:
             continue
 
-        sender = msg.get("from") or "неизвестный"
-        date = str(msg.get("date") or "неизвестно когда").replace("T", " ")[:16]
+        sender = message.get("from") or "неизвестный"
+        date = str(message.get("date") or "неизвестно когда").replace("T", " ")[:16]
         lines.append(f"[{date}] {sender}: {clean_text}")
 
     if not lines:
         raise ValueError("telegram export contains no text messages")
 
     return "\n".join(lines)
+
+
+def prepare_chat(chat_path: str | Path, character_limit: int) -> tuple[str, bool]:
+    if character_limit <= 0:
+        raise ValueError("enter a positive number of characters")
+
+    text = parse_chat(chat_path)
+    return text[-character_limit:], len(text) > character_limit
 
 
 def analyze(
@@ -81,7 +89,10 @@ def analyze(
     chat_text: str,
 ) -> OutputSchema:
     client = OpenAI(
-        api_key=api_key, base_url=provider_url, timeout=300.0, max_retries=0
+        api_key=api_key,
+        base_url=provider_url,
+        timeout=API_TIMEOUT_SECONDS,
+        max_retries=0,
     )
     response = client.chat.completions.create(
         model=model_name,

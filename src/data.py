@@ -2,17 +2,21 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
+DEFAULT_CHARACTER_LIMIT = 50_000
+API_TIMEOUT_SECONDS = 300.0
+
+Score = Annotated[int, Field(ge=0, le=100)]
 NonEmptyText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 
 class Scores(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    intent_clarity: int = Field(ge=0, le=100)
-    relevance: int = Field(ge=0, le=100)
-    constructive_quality: int = Field(ge=0, le=100)
-    mutual_understanding: int = Field(ge=0, le=100)
-    goal_progress: int = Field(ge=0, le=100)
+    intent_clarity: Score
+    relevance: Score
+    constructive_quality: Score
+    mutual_understanding: Score
+    goal_progress: Score
 
 
 class OutputSchema(BaseModel):

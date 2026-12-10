@@ -32,4 +32,11 @@ enter the provider URL, API key, and model name. choose `analyze` and try `sampl
 - sets a 300-second API timeout with no automatic retries.
 - validates the response with pydantic and displays a summary, intent, tone, key topics, outcomes, and five scores with rich.
 
+## structure
+
+- [`main.py`](src/main.py) reads the provider settings and routes `analyze`.
+- [`logic.py`](src/logic.py) parses the export, applies the character limit in `prepare_chat` and requests the analysis.
+- [`data.py`](src/data.py) defines the limits, system prompt and response schema.
+- [`output.py`](src/output.py) renders the banner, analysis panels and score colors.
+
 [MIT license](LICENSE)
