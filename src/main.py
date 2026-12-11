@@ -1,5 +1,3 @@
-from functools import partial
-
 from rich.console import Console
 from rich.prompt import IntPrompt, Prompt
 
@@ -47,13 +45,12 @@ def main() -> None:
     provider_url = ask_non_empty("provider URL")
     api_key = ask_non_empty("API key", password=True)
     model_name = ask_non_empty("model name")
-    actions = {"analyze": partial(handle_analyze, provider_url, api_key, model_name)}
 
     while True:
         action = Prompt.ask(
             "[bold green]choose action[/]",
             console=console,
-            choices=[*actions, "quit"],
+            choices=["analyze", "quit"],
             default="analyze",
         )
         if action == "quit":
@@ -61,7 +58,7 @@ def main() -> None:
             return
 
         try:
-            actions[action]()
+            handle_analyze(provider_url, api_key, model_name)
         except EOFError:
             raise
         except Exception as error:  # noqa: BLE001

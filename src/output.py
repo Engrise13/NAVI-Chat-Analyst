@@ -30,23 +30,19 @@ def score_color(score: int) -> str:
 
 
 def print_analysis(console: Console, result: OutputSchema) -> None:
-    summary_card = Panel(
-        escape(result.summary), title="chat summary", border_style="bold green"
+    console.print(
+        Panel(escape(result.summary), title="chat summary", border_style="bold green")
     )
-    console.print(summary_card)
 
     intent = f"[bold cyan]• primary intent: {escape(result.primary_intent)}[/]"
     tone = f"[bold cyan]• emotional tone: {escape(result.emotional_tone)}[/]"
-    intent_and_tone_card = Panel(
-        f"{intent}\n{tone}", title="intent and tone", border_style="bold cyan"
+    console.print(
+        Panel(f"{intent}\n{tone}", title="intent and tone", border_style="bold cyan")
     )
-    console.print(intent_and_tone_card)
 
-    topic_lines = []
-    for topic in result.key_topics:
-        topic_lines.append(f"[bold magenta]• {escape(topic)}[/]")
+    topics = "\n".join(f"[bold magenta]• {escape(topic)}[/]" for topic in result.key_topics)
     topics_card = Panel(
-        "\n".join(topic_lines), title="key topics", border_style="bold magenta"
+        topics, title="key topics", border_style="bold magenta"
     )
 
     score_lines = []
@@ -59,12 +55,11 @@ def print_analysis(console: Console, result: OutputSchema) -> None:
 
     console.print(Columns([topics_card, scores_card], equal=True, expand=True))
 
-    outcome_lines = []
-    for outcome in result.outcomes_and_open_questions:
-        outcome_lines.append(f"• {outcome}")
-    outcomes_card = Panel(
-        escape("\n".join(outcome_lines)),
-        title="outcomes and open questions",
-        border_style="bold green",
+    outcomes = "\n".join(f"• {outcome}" for outcome in result.outcomes_and_open_questions)
+    console.print(
+        Panel(
+            escape(outcomes),
+            title="outcomes and open questions",
+            border_style="bold green",
+        )
     )
-    console.print(outcomes_card)

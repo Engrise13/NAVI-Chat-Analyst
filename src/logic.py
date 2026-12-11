@@ -41,8 +41,7 @@ def parse_chat(chat_path: str | Path) -> str:
 
 def parse_telegram(path: Path) -> str:
     try:
-        with path.open(encoding="utf-8-sig") as file:
-            export = json.load(file)
+        export = json.loads(path.read_text(encoding="utf-8-sig"))
     except UnicodeDecodeError as exc:
         raise ValueError("telegram JSON must be encoded in UTF-8") from exc
     except json.JSONDecodeError as exc:
