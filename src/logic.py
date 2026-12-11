@@ -4,7 +4,7 @@ from pathlib import Path
 from openai import OpenAI
 from pydantic import ValidationError
 
-from data import API_TIMEOUT_SECONDS, SYSTEM_PROMPT, OutputSchema
+from data import ANALYSIS_TEMPERATURE, API_TIMEOUT_SECONDS, SYSTEM_PROMPT, OutputSchema
 
 
 def extract_message_text(raw_text: object) -> str:
@@ -33,7 +33,10 @@ def parse_chat(chat_path: str | Path) -> str:
         return parse_telegram(path)
 
     # some text editors add a UTF-8 BOM at the start of the file
-    text = path.read_text(encoding="utf-8-sig", errors="replace").strip()
+    try:
+        text = path.read_text(encoding="utf-8-sig").strip()
+    except UnicodeDecodeError as exc:
+        raise ValueError("chat file must be encoded in UTF-8") from exc
     if not text:
         raise ValueError("chat file is empty")
     return text
@@ -95,7 +98,7 @@ def analyze(
     )
     response = client.chat.completions.create(
         model=model_name,
-        temperature=0.2,
+        temperature=ANALYSIS_TEMPERATURE,
         messages=[
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": f"<chat>\n{chat_text}\n</chat>"},

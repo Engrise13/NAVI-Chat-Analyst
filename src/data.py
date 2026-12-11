@@ -4,6 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 DEFAULT_CHARACTER_LIMIT = 50_000
 API_TIMEOUT_SECONDS = 300.0
+ANALYSIS_TEMPERATURE = 0.2
 
 Score = Annotated[int, Field(ge=0, le=100)]
 NonEmptyText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]

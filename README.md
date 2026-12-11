@@ -14,9 +14,7 @@ a terminal tool for analyzing a single telegram `.json` export or a plain-text c
 
 ## quick start
 
-requires python 3.10+ and an OpenAI-compatible chat completions endpoint with a model that supports JSON mode.
-
-the model must also accept `temperature=0.2`. models that reject this value will fail with an API error.
+requires python 3.10+ and an OpenAI-compatible chat completions endpoint with a model that supports JSON mode and accepts `temperature=0.2`.
 
 ```bash
 python -m pip install -r requirements.txt
@@ -25,10 +23,11 @@ python src/main.py
 
 enter the provider URL, API key, and model name. choose `analyze` and try `sample_chat.txt` or your own chat file.
 
+text logs and telegram JSON exports must use UTF-8. a UTF-8 BOM is accepted.
+
 ## behavior
 
 - parses telegram messages locally and sends the last 50,000 characters by default. the limit can be changed for each analysis.
-- sends model requests with a temperature of `0.2`.
 - sets a 300-second API timeout with no automatic retries.
 - validates the response with pydantic and displays a summary, intent, tone, key topics, outcomes, and five scores with rich.
 
@@ -36,7 +35,7 @@ enter the provider URL, API key, and model name. choose `analyze` and try `sampl
 
 - [`main.py`](src/main.py) reads the provider settings and routes `analyze`.
 - [`logic.py`](src/logic.py) parses the export, applies the character limit in `prepare_chat` and requests the analysis.
-- [`data.py`](src/data.py) defines the limits, system prompt and response schema.
+- [`data.py`](src/data.py) defines the limits, request temperature, system prompt and response schema.
 - [`output.py`](src/output.py) renders the banner, analysis panels and score colors.
 
 [MIT license](LICENSE)
