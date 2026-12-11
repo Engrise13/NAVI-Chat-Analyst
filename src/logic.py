@@ -29,24 +29,26 @@ def parse_chat(chat_path: str | Path) -> str:
     if not path.is_file():
         raise FileNotFoundError(f"chat file not found: {path}")
 
-    if path.suffix.lower() == ".json":
-        return parse_telegram(path)
-
+    is_telegram = path.suffix.lower() == ".json"
     # some text editors add a UTF-8 BOM at the start of the file
     try:
-        text = path.read_text(encoding="utf-8-sig").strip()
+        text = path.read_text(encoding="utf-8-sig")
     except UnicodeDecodeError as exc:
-        raise ValueError("chat file must be encoded in UTF-8") from exc
+        file_type = "telegram JSON" if is_telegram else "chat file"
+        raise ValueError(f"{file_type} must be encoded in UTF-8") from exc
+
+    if is_telegram:
+        return parse_telegram(text)
+
+    text = text.strip()
     if not text:
         raise ValueError("chat file is empty")
     return text
 
 
-def parse_telegram(path: Path) -> str:
+def parse_telegram(text: str) -> str:
     try:
-        export = json.loads(path.read_text(encoding="utf-8-sig"))
-    except UnicodeDecodeError as exc:
-        raise ValueError("telegram JSON must be encoded in UTF-8") from exc
+        export = json.loads(text)
     except json.JSONDecodeError as exc:
         raise ValueError(
             f"invalid telegram JSON at line {exc.lineno}, column {exc.colno}"
