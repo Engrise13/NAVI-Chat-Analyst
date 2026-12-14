@@ -1,50 +1,18 @@
 from rich.console import Console
-from rich.prompt import IntPrompt, Prompt
+from rich.prompt import Prompt
 
-import data
 import logic
 import output
 
 console = Console()
 
 
-def ask_non_empty(label: str, *, password: bool = False) -> str:
-    while True:
-        value = Prompt.ask(
-            f"[bold green]{label}[/]", console=console, password=password
-        ).strip()
-        if value:
-            return value
-        console.print(f"[red]{label} cannot be empty[/]")
-
-
-def handle_analyze(provider_url: str, api_key: str, model_name: str) -> None:
-    chat_path = ask_non_empty("chat export file")
-    character_limit = IntPrompt.ask(
-        "[bold green]character limit[/]",
-        console=console,
-        default=data.DEFAULT_CHARACTER_LIMIT,
-    )
-    chat_text, truncated = logic.prepare_chat(chat_path, character_limit)
-    if truncated:
-        console.print(f"sending only the last {character_limit:,} characters.")
-
-    with console.status("[bold cyan]analyzing...[/]"):
-        result = logic.analyze(
-            provider_url=provider_url,
-            api_key=api_key,
-            model_name=model_name,
-            chat_text=chat_text,
-        )
-    output.print_analysis(console, result)
-
-
 def main() -> None:
     output.print_banner(console)
 
-    provider_url = ask_non_empty("provider URL")
-    api_key = ask_non_empty("API key", password=True)
-    model_name = ask_non_empty("model name")
+    provider_url = output.ask_non_empty(console, "provider URL")
+    api_key = output.ask_non_empty(console, "API key", password=True)
+    model_name = output.ask_non_empty(console, "model name")
 
     while True:
         action = Prompt.ask(
@@ -58,7 +26,7 @@ def main() -> None:
             return
 
         try:
-            handle_analyze(provider_url, api_key, model_name)
+            logic.handle_analyze(console, provider_url, api_key, model_name)
         except EOFError:
             raise
         except Exception as error:  # noqa: BLE001

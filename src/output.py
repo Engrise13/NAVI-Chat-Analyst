@@ -2,6 +2,7 @@ from rich.columns import Columns
 from rich.console import Console
 from rich.markup import escape
 from rich.panel import Panel
+from rich.prompt import IntPrompt, Prompt
 
 from data import DEFAULT_CHARACTER_LIMIT, OutputSchema
 
@@ -16,6 +17,30 @@ def print_banner(console: Console) -> None:
             border_style="bold green",
         )
     )
+
+
+def ask_non_empty(console: Console, label: str, *, password: bool = False) -> str:
+    while True:
+        value = Prompt.ask(
+            f"[bold green]{label}[/]", console=console, password=password
+        ).strip()
+        if value:
+            return value
+        console.print(f"[red]{label} cannot be empty[/]")
+
+
+def ask_chat(console: Console) -> tuple[str, int]:
+    chat_path = ask_non_empty(console, "chat export file")
+    character_limit = IntPrompt.ask(
+        "[bold green]character limit[/]",
+        console=console,
+        default=DEFAULT_CHARACTER_LIMIT,
+    )
+    return chat_path, character_limit
+
+
+def print_truncation(console: Console, character_limit: int) -> None:
+    console.print(f"sending only the last {character_limit:,} characters.")
 
 
 def score_color(score: int) -> str:
@@ -40,10 +65,10 @@ def print_analysis(console: Console, result: OutputSchema) -> None:
         Panel(f"{intent}\n{tone}", title="intent and tone", border_style="bold cyan")
     )
 
-    topics = "\n".join(f"[bold magenta]• {escape(topic)}[/]" for topic in result.key_topics)
-    topics_card = Panel(
-        topics, title="key topics", border_style="bold magenta"
+    topics = "\n".join(
+        f"[bold magenta]• {escape(topic)}[/]" for topic in result.key_topics
     )
+    topics_card = Panel(topics, title="key topics", border_style="bold magenta")
 
     score_lines = []
     for name, value in result.scores.model_dump().items():
@@ -55,7 +80,9 @@ def print_analysis(console: Console, result: OutputSchema) -> None:
 
     console.print(Columns([topics_card, scores_card], equal=True, expand=True))
 
-    outcomes = "\n".join(f"• {outcome}" for outcome in result.outcomes_and_open_questions)
+    outcomes = "\n".join(
+        f"• {outcome}" for outcome in result.outcomes_and_open_questions
+    )
     console.print(
         Panel(
             escape(outcomes),

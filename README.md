@@ -36,6 +36,6 @@ text logs and telegram JSON exports must use UTF-8. a UTF-8 BOM is accepted.
 - [`main.py`](src/main.py) reads the provider settings and routes `analyze`.
 - [`logic.py`](src/logic.py) parses the export, applies the character limit in `prepare_chat` and requests the analysis.
 - [`data.py`](src/data.py) defines the limits, request temperature, system prompt and response schema.
-- [`output.py`](src/output.py) renders the banner, analysis panels and score colors.
+- [`output.py`](src/output.py) prompts for settings and chat input, then renders the analysis panels.
 
 [MIT license](LICENSE)
