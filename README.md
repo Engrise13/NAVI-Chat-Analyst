@@ -12,6 +12,12 @@ a terminal tool for analyzing a single telegram `.json` export or a plain-text c
 
 ![NAVI chat analyst with a sample response](showcase.png)
 
+## motivation
+
+NAVI Chat Analyst makes it easier to review conversations from Telegram exports and plain-text chat logs.
+
+the tool sends the selected chat text directly to a configured OpenAI-compatible API. using a locally hosted model allows the analysis to stay within the user's own infrastructure.
+
 ## quick start
 
 requires python 3.10+ and an OpenAI-compatible chat completions endpoint with a model that supports JSON mode and accepts `temperature=0.2`.
