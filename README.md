@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="license" />
 </p>
 
-a terminal tool for analyzing a single telegram `.json` export or a plain-text chat log.
+a terminal tool for analyzing a single telegram `.json` export or a plain text chat log.
 
 ![navi chat analyst with a sample response](showcase.png)
 
