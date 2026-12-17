@@ -27,13 +27,13 @@ python -m pip install -r requirements.txt
 python src/main.py
 ```
 
-enter the provider URL, API key, and model name. choose `analyze` and try `sample_chat.txt` or your own chat file.
+enter the provider URL, API key, and model name. choose `analyze` and try [`sample_chat.txt`](sample_chat.txt) or your own chat file.
 
 text logs and telegram JSON exports must use UTF-8. a UTF-8 BOM is accepted.
 
 ## behavior
 
-- parses telegram messages locally and sends the last 50,000 characters by default. the limit can be changed for each analysis.
+- reads text logs or parses telegram messages locally, then sends the last 50,000 characters by default. the limit can be changed for each analysis.
 - sets a 300-second API timeout with no automatic retries.
 - validates the response with pydantic and displays a summary, intent, tone, key topics, outcomes, and five scores with rich.
 

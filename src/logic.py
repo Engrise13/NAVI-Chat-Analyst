@@ -13,7 +13,7 @@ def extract_message_text(raw_text: object) -> str:
     if not isinstance(raw_text, list):
         return ""
 
-    # formatted telegram messages can mix plain strings and text objects
+    # telegram mixes strings and formatted objects
     parts = []
     for part in raw_text:
         if isinstance(part, dict):
@@ -24,13 +24,11 @@ def extract_message_text(raw_text: object) -> str:
 
 
 def parse_chat(chat_path: str | Path) -> str:
-    # paths pasted into the prompt may come wrapped in quotes
     path = Path(str(chat_path).strip("'\""))
     if not path.is_file():
         raise FileNotFoundError(f"chat file not found: {path}")
 
     is_telegram = path.suffix.lower() == ".json"
-    # some text editors add a UTF-8 BOM at the start of the file
     try:
         text = path.read_text(encoding="utf-8-sig")
     except UnicodeDecodeError as exc:
@@ -63,7 +61,6 @@ def parse_telegram(text: str) -> str:
         if not isinstance(message, dict) or message.get("type") != "message":
             continue
 
-        # collapse whitespace so each message fits on one line
         clean_text = " ".join(extract_message_text(message.get("text")).split())
         if not clean_text:
             continue
@@ -92,26 +89,31 @@ def analyze(
     model_name: str,
     chat_text: str,
 ) -> OutputSchema:
-    client = OpenAI(
+    with OpenAI(
         api_key=api_key,
         base_url=provider_url,
         timeout=API_TIMEOUT_SECONDS,
         max_retries=0,
-    )
-    response = client.chat.completions.create(
-        model=model_name,
-        temperature=ANALYSIS_TEMPERATURE,
-        messages=[
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": f"<chat>\n{chat_text}\n</chat>"},
-        ],
-        response_format={"type": "json_object"},
-    )
+    ) as client:
+        response = client.chat.completions.create(
+            model=model_name,
+            temperature=ANALYSIS_TEMPERATURE,
+            messages=[
+                {"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "user", "content": f"<chat>\n{chat_text}\n</chat>"},
+            ],
+            response_format={"type": "json_object"},
+        )
 
-    if not response.choices:
+    choices = getattr(response, "choices", None)
+    if not isinstance(choices, list) or not choices:
         raise ValueError("model returned no choices")
 
-    content = response.choices[0].message.content
+    message = getattr(choices[0], "message", None)
+    if message is None:
+        raise ValueError("first model choice has no message")
+
+    content = getattr(message, "content", None)
     if content is not None and not isinstance(content, str):
         raise ValueError("model response text must be a string")
     if content is None or not content.strip():

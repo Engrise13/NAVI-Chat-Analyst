@@ -44,7 +44,7 @@ def print_truncation(console: Console, character_limit: int) -> None:
 
 
 def score_color(score: int) -> str:
-    # fade from red through yellow to green as the score increases
+    # red to yellow to green
     if score <= 50:
         red = 255
         green = int(255 * score / 50)
