@@ -31,7 +31,7 @@ class OutputSchema(BaseModel):
     scores: Scores
 
 
-SYSTEM_PROMPT = """\
+SYSTEM_PROMPT = """
 you are a high-precision communications analyst. your task is to perform an in-depth analysis of chat logs and conversation transcripts.
 
 core rule: absolute objectivity and zero tolerance for hallucinations.
