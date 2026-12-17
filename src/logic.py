@@ -3,9 +3,7 @@ from pathlib import Path
 
 from openai import OpenAI
 from pydantic import ValidationError
-from rich.console import Console
 
-import output
 from data import ANALYSIS_TEMPERATURE, API_TIMEOUT_SECONDS, SYSTEM_PROMPT, OutputSchema
 
 
@@ -123,21 +121,3 @@ def analyze(
         return OutputSchema.model_validate_json(content)
     except ValidationError as exc:
         raise ValueError("model response failed schema validation") from exc
-
-
-def handle_analyze(
-    console: Console, provider_url: str, api_key: str, model_name: str
-) -> None:
-    chat_path, character_limit = output.ask_chat(console)
-    chat_text, truncated = prepare_chat(chat_path, character_limit)
-    if truncated:
-        output.print_truncation(console, character_limit)
-
-    with console.status("[bold cyan]analyzing...[/]"):
-        result = analyze(
-            provider_url=provider_url,
-            api_key=api_key,
-            model_name=model_name,
-            chat_text=chat_text,
-        )
-    output.print_analysis(console, result)
