@@ -1,26 +1,26 @@
-# NAVI chat analyst
+# navi chat analyst
 
 <p align="left">
-  <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white" alt="python" />
-  <img src="https://img.shields.io/badge/OpenAI_API-Compatible-412991?style=flat-square&logo=openai&logoColor=white" alt="API" />
-  <img src="https://img.shields.io/badge/Pydantic-v2-E92063?style=flat-square&logo=pydantic&logoColor=white" alt="pydantic" />
-  <img src="https://img.shields.io/badge/Rich-CLI-00D26A?style=flat-square" alt="rich" />
-  <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="license" />
+  <img src="https://img.shields.io/badge/python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white" alt="python" />
+  <img src="https://img.shields.io/badge/openai_API-compatible-412991?style=flat-square&logo=openai&logoColor=white" alt="API" />
+  <img src="https://img.shields.io/badge/pydantic-v2-E92063?style=flat-square&logo=pydantic&logoColor=white" alt="pydantic" />
+  <img src="https://img.shields.io/badge/rich-CLI-00D26A?style=flat-square" alt="rich" />
+  <img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="license" />
 </p>
 
 a terminal tool for analyzing a single telegram `.json` export or a plain-text chat log.
 
-![NAVI chat analyst with a sample response](showcase.png)
+![navi chat analyst with a sample response](showcase.png)
 
 ## motivation
 
-NAVI Chat Analyst makes it easier to review conversations from Telegram exports and plain-text chat logs.
+navi chat analyst makes it easier to review conversations from telegram exports and plain-text chat logs.
 
-the tool sends the selected chat text directly to a configured OpenAI-compatible API. using a locally hosted model allows the analysis to stay within the user's own infrastructure.
+the tool sends the selected chat text directly to a configured openai-compatible API. using a locally hosted model allows the analysis to stay within the user's own infrastructure.
 
 ## quick start
 
-requires python 3.10+ and an OpenAI-compatible chat completions endpoint with a model that supports JSON mode and accepts `temperature=0.2`.
+requires python 3.10+ and an openai-compatible chat completions endpoint with a model that supports JSON mode and accepts `temperature=0.2`.
 
 ```bash
 python -m pip install -r requirements.txt

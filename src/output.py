@@ -13,7 +13,7 @@ def print_banner(console: Console) -> None:
         Panel(
             "open a telegram JSON export or a text log like sample_chat.txt.\n"
             f"default limit: last {DEFAULT_CHARACTER_LIMIT:,} characters.",
-            title="NAVI chat analyst",
+            title="navi chat analyst",
             border_style="bold green",
         )
     )
