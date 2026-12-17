@@ -114,7 +114,9 @@ def analyze(
         raise ValueError("model returned no choices")
 
     content = response.choices[0].message.content
-    if not content or not content.strip():
+    if content is not None and not isinstance(content, str):
+        raise ValueError("model response text must be a string")
+    if content is None or not content.strip():
         raise ValueError("model returned an empty response")
 
     try:
