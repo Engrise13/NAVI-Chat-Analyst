@@ -1,4 +1,4 @@
-# navi chat analyst
+# NAVI Chat Analyst
 
 <p align="left">
   <img src="https://img.shields.io/badge/python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white" alt="python" />
@@ -10,11 +10,11 @@
 
 a terminal tool for analyzing a single telegram `.json` export or a plain text chat log.
 
-![navi chat analyst with a sample response](showcase.png)
+![NAVI Chat Analyst with a sample response](showcase.png)
 
 ## motivation
 
-navi chat analyst makes it easier to review conversations from telegram exports and plain-text chat logs.
+NAVI Chat Analyst makes it easier to review conversations from telegram exports and plain-text chat logs.
 
 the tool sends the selected chat text directly to a configured openai-compatible API. using a locally hosted model allows the analysis to stay within the user's own infrastructure.
 
